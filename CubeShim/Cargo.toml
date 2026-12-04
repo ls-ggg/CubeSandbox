@@ -3,7 +3,6 @@ members = [
     "shim",
     "protoc",
     "cube-runtime",
-    "shim-ext-cli"
 ]
 resolver = "2"
 
