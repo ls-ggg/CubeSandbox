@@ -21,6 +21,7 @@ pub enum Thread {
     VirtioNetCtl,
     VirtioPmem,
     VirtioRng,
+    VirtioDemo,
     VirtioVhostBlock,
     VirtioVhostFs,
     VirtioVhostNet,
@@ -437,6 +438,8 @@ fn get_seccomp_rules(thread_type: Thread) -> Vec<(i64, Vec<SeccompRule>)> {
         Thread::VirtioNetCtl => virtio_net_ctl_thread_rules(),
         Thread::VirtioPmem => virtio_pmem_thread_rules(),
         Thread::VirtioRng => virtio_rng_thread_rules(),
+        // 访问客户机内存不是系统调用。公共的 eventfd / epoll 规则够用。
+        Thread::VirtioDemo => Vec::new(),
         Thread::VirtioVhostBlock => virtio_vhost_block_thread_rules(),
         Thread::VirtioVhostFs => virtio_vhost_fs_thread_rules(),
         Thread::VirtioVhostNet => virtio_vhost_net_thread_rules(),

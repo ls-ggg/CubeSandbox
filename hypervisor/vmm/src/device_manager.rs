@@ -116,6 +116,7 @@ const SERIAL_DEVICE_NAME: &str = "__serial";
 #[cfg(target_arch = "aarch64")]
 const GPIO_DEVICE_NAME: &str = "__gpio";
 const RNG_DEVICE_NAME: &str = "__rng";
+const DEMO_DEVICE_NAME: &str = "__virtio_demo";
 const IOMMU_DEVICE_NAME: &str = "__iommu";
 const BALLOON_DEVICE_NAME: &str = "__balloon";
 const CONSOLE_DEVICE_NAME: &str = "__console";
@@ -2183,6 +2184,7 @@ impl DeviceManager {
         devices.append(&mut self.make_virtio_block_devices()?);
         devices.append(&mut self.make_virtio_net_devices()?);
         devices.append(&mut self.make_virtio_rng_devices()?);
+        devices.append(&mut self.make_virtio_demo_device()?);
 
         // Add virtio-fs if required
         devices.append(&mut self.make_virtio_fs_devices()?);
@@ -2587,6 +2589,38 @@ impl DeviceManager {
         }
 
         Ok(devices)
+    }
+
+    /// 教学设备。shim 进程没有 `CUBE_VIRTIO_DEMO=1` 时不创建，避免改动其它设备的 BDF。
+    fn make_virtio_demo_device(&mut self) -> DeviceManagerResult<Vec<MetaVirtioDevice>> {
+        if std::env::var("CUBE_VIRTIO_DEMO").ok().as_deref() != Some("1") {
+            return Ok(Vec::new());
+        }
+        info!("Creating virtio-demo device");
+        let id = String::from(DEMO_DEVICE_NAME);
+        let virtio_demo_device = Arc::new(Mutex::new(virtio_devices::Demo::new(
+            id.clone(),
+            self.force_iommu,
+            self.seccomp_action.clone(),
+            self.exit_evt
+                .try_clone()
+                .map_err(DeviceManagerError::EventFd)?,
+            state_from_id(self.snapshot.as_ref(), id.as_str())
+                .map_err(DeviceManagerError::RestoreGetState)?,
+        )));
+        let device = MetaVirtioDevice {
+            virtio_device: Arc::clone(&virtio_demo_device)
+                as Arc<Mutex<dyn virtio_devices::VirtioDevice>>,
+            iommu: self.force_iommu,
+            id: id.clone(),
+            pci_segment: 0,
+            dma_handler: None,
+        };
+        self.device_tree
+            .lock()
+            .unwrap()
+            .insert(id.clone(), device_node!(id, virtio_demo_device));
+        Ok(vec![device])
     }
 
     fn make_vhost_virtio_fs_device(

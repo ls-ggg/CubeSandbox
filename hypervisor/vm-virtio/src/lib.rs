@@ -41,6 +41,8 @@ pub enum VirtioDeviceType {
     Fs = 26,
     Pmem = 27,
     Watchdog = 35, // Temporary until official number allocated
+    /// 教学设备，不是规范编号。PCI 设备号 = 0x1040 + 0x7f。
+    Demo = 0x7f,
     Unknown = 0xFF,
 }
 
@@ -61,6 +63,7 @@ impl From<u32> for VirtioDeviceType {
             26 => VirtioDeviceType::Fs,
             27 => VirtioDeviceType::Pmem,
             35 => VirtioDeviceType::Watchdog,
+            0x7f => VirtioDeviceType::Demo,
             _ => VirtioDeviceType::Unknown,
         }
     }
@@ -86,6 +89,7 @@ impl fmt::Display for VirtioDeviceType {
             VirtioDeviceType::Fs => "fs",
             VirtioDeviceType::Pmem => "pmem",
             VirtioDeviceType::Watchdog => "watchdog",
+            VirtioDeviceType::Demo => "demo",
             VirtioDeviceType::Unknown => "UNKNOWN",
         };
         write!(f, "{}", output)

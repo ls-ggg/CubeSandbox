@@ -47,6 +47,7 @@ mod device;
 pub mod balloon;
 pub mod block;
 mod console;
+mod demo;
 pub mod epoll_helper;
 pub mod fs;
 mod iommu;
@@ -65,6 +66,7 @@ pub mod watchdog;
 pub use self::balloon::Balloon;
 pub use self::block::{Block, BlockState};
 pub use self::console::{Console, ConsoleResizer, Endpoint};
+pub use self::demo::Demo;
 pub use self::device::{
     DmaRemapping, UserspaceMapping, VirtioCommon, VirtioDevice, VirtioInterrupt,
     VirtioInterruptType, VirtioSharedMemoryList,
